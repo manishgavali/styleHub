@@ -1,0 +1,2 @@
+INSERT INTO Products (name, description, price, discount_price, category, brand, images, stock, rating, createdAt, updatedAt)
+VALUES ('Sample Tee', 'Basic cotton tee', 799, 599, 'Men', 'BrandX', '["/images/sample1.jpg"]', 50, 4.2, NOW(), NOW());
