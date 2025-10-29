@@ -1,55 +1,40 @@
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
 import API from "../services/api";
+import { useNavigate, Link } from "react-router-dom";
 
 export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const nav = useNavigate();
 
-  const validate = () => {
-    if (!name.trim()) return "Name is required";
-    if (!email.includes("@")) return "Enter a valid email";
-    if (password.length < 6) return "Password must be at least 6 characters";
-    return null;
-  };
-
-  const submit = async (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-    const v = validate();
-    if (v) { setError(v); return; }
-
-    setLoading(true);
     try {
-      await API.post("/auth/register", { name, email, password });
-      nav("/login");
+      const res = await API.post(" http://localhost:3001/auth/register", { name, email, password });
+      const { token, user } = res.data;
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+      API.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+      nav("/products");
     } catch (err) {
-      console.error("Register error:", err);
-      // handle normalized error from API client
-      const msg = err?.message || "Registration failed";
-      setError(String(msg));
-    } finally {
-      setLoading(false);
+      console.error("Register failed:", err?.response?.data || err.message);
+      alert(err?.response?.data?.message || "Register failed");
     }
   };
 
   return (
     <div className="container" style={{ maxWidth: 420 }}>
       <h2>Create account</h2>
-      <form onSubmit={submit} style={{ display: "grid", gap: 8 }}>
+      <form onSubmit={onSubmit} style={{ display: "grid", gap: 8 }}>
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" />
         <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
         <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" type="password" />
-        {error && <div style={{ color: "red" }}>{error}</div>}
-        <button className="btn" type="submit" disabled={loading}>{loading ? "Creating..." : "Sign up"}</button>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button className="btn primary" type="submit">Create account</button>
+          <button type="button" className="btn secondary" onClick={() => nav("/login")}>Back to login</button>
+        </div>
       </form>
-      <div style={{ marginTop: 12 }}>
-        <small>Already have an account? <Link to="/login">Login</Link></small>
-      </div>
     </div>
   );
 }

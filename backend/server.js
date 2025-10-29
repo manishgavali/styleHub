@@ -1,15 +1,19 @@
 require("dotenv").config();
 const app = require("./app"); // use the configured app from app.js
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 
 // Mount admin router (if it exists)
 const adminRouter = require("./routes/admin");
 app.use("/api/admin", adminRouter);
 
+// Mount auth router
+const authRouter = require("./routes/auth");
+app.use("/api/auth", authRouter);
+
 // Start server after DB init
 app.initDb()
   .then(() => {
-    app.listen(PORT, () => console.log(`Server running on ${PORT}`));
+    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
   })
   .catch(err => {
     console.error("DB init failed:", err);

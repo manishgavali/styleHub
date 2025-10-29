@@ -11,21 +11,27 @@ const userRoutes = require("./routes/users");
 
 const app = express();
 app.use(cors());
+
+// body parsing
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use("/api/auth", authRoutes);
+
+// static uploads
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-app.use("/api/auth", authRoutes);
+// mount routes
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/users", userRoutes);
 
-app.get("/api/health", (req, res) => res.json({ ok: true }));
-
-// Export app and a helper to sync DB
-app.initDb = async () => {
+// expose initDb to server.js (sync models)
+app.initDb = async function initDb() {
+  // sync models without dropping
   await sequelize.authenticate();
-  await sequelize.sync({ alter: true });
+  await sequelize.sync();
+  console.info("Database connected and models synced");
 };
 
 module.exports = app;

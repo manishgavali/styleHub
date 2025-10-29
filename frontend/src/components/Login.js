@@ -1,37 +1,38 @@
-import React, { useState, useContext } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext";
+import React, { useState } from "react";
+import API from "../services/api";
+import { useNavigate } from "react-router-dom";
 
 export default function Login() {
-  const { login } = useContext(AuthContext);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const nav = useNavigate();
 
-  const submit = async (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    setError("");
     try {
-      await login({ email, password }); // AuthContext will call API and fetch profile
-      nav("/profile");
+      const res = await API.post(" http://localhost:3001/auth/login", { email, password });
+      const { token, user } = res.data;
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+      API.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+      nav("/products");
     } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
+      console.error("Login failed:", err?.response?.data || err.message);
+      alert(err?.response?.data?.message || "Login failed");
     }
   };
 
   return (
     <div className="container" style={{ maxWidth: 420 }}>
       <h2>Login</h2>
-      <form onSubmit={submit} style={{ display: "grid", gap: 8 }}>
-        <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
-        <input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" type="password" />
-        {error && <div style={{ color: "red" }}>{error}</div>}
-        <button className="btn" type="submit">Login</button>
+      <form onSubmit={onSubmit} style={{ display: "grid", gap: 8 }}>
+        <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input placeholder="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <div style={{ display: "flex", gap: 8 }}>
+          <button className="btn primary" type="submit">Login</button>
+          <button type="button" className="btn secondary" onClick={() => nav("/register")}>Register</button>
+        </div>
       </form>
-      <div style={{ marginTop: 12 }}>
-        <small>Don't have an account? <Link to="/register">Sign up</Link></small>
-      </div>
     </div>
   );
 }

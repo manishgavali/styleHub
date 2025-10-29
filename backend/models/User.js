@@ -3,10 +3,10 @@ const sequelize = require("../config/database");
 
 const User = sequelize.define("User", {
   id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
-  name: { type: DataTypes.STRING, allowNull: false },
+  name: { type: DataTypes.STRING },
   email: { type: DataTypes.STRING, allowNull: false, unique: true },
   password: { type: DataTypes.STRING, allowNull: false },
-  phone: { type: DataTypes.STRING },
-}, { tableName: "Users", timestamps: true, createdAt: "created_at", updatedAt: false });
+  role: { type: DataTypes.STRING, defaultValue: "user" }
+}, { tableName: "Users", timestamps: true });
 
 module.exports = User;
